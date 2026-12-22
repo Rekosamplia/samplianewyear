@@ -248,3 +248,13 @@ dialog label.check a { color: var(--rojo); }
   h1 { font-size: 38px; margin-bottom: 8px; }
   .entradilla { font-size: 14px; line-height: 1.4; }
 }
+
+/* Papá Noel (el del email 1) asomando por detrás de la tarjeta 01; la nieve de la tarjeta tapa el corte */
+.tarjeta:not(.tarjeta-hero)::before { z-index: 1; }
+.tarjeta-noel { position: absolute; z-index: 0; right: 22px; bottom: calc(100% - 10px); width: 200px; height: auto;
+  pointer-events: none; filter: drop-shadow(0 18px 22px rgba(34, 32, 33, .2));
+  opacity: 0; transform: translateY(26px); transition: opacity .7s ease .25s, transform .9s cubic-bezier(.2, .9, .3, 1.15) .25s; }
+.tarjeta.visible .tarjeta-noel { opacity: 1; transform: none; }
+@media (max-width: 820px) { .tarjeta-noel { width: 138px; right: 14px; } }
+@media (prefers-reduced-motion: reduce) { .tarjeta-noel { transition: none; transform: none; } }
+
