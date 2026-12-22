@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le hemos copiado una idea · Samplia Navidad 2026</title>
+<meta name="description" content="Informe de competencia, capítulo 2: Samplia ha estudiado al mayor experto en sampling del mundo y ha metido su método en una máquina.">
+<meta name="theme-color" content="#EF3B50">
+<link rel="icon" type="image/png" href="assets/logo/iso.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,600;0,800;0,900;1,500;1,700;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<div id="cargando" aria-live="polite">
+  <img src="assets/logo/iso.png" alt="" width="72" height="72">
+  <p>Preparando el reparto… <span id="carga-pct">0 %</span></p>
+</div>
+
+<canvas id="escena" aria-label="Máquina de sampling Samplia vestida de Navidad, con gorro de Papá Noel"></canvas>
+
+<header class="cabecera">
+  <a href="https://samplia.com" class="marca"><img src="assets/logo/imagotipo.png" alt="Samplia" height="34"></a>
+  <p class="cabecera-tag">Informe de competencia <b>· Capítulo 2</b></p>
+  <a href="#juego" class="btn btn-mini">Jugar</a>
+</header>
+
+<main>
+  <!-- HERO: la máquina aterriza y empieza a repartir -->
+  <section id="hero" class="seccion hero">
+    <div class="tarjeta tarjeta-hero">
+      <p class="kicker">Expediente Nº 24/12 · Continuación</p>
+      <h1>Le hemos <em>copiado</em> una idea.</h1>
+      <p class="entradilla">Hay un señor de barba blanca que lleva siglos haciendo sampling a domicilio. Este año hemos estudiado su método… y lo hemos metido en una máquina.</p>
+      <div class="acciones">
+        <a href="#historia" class="btn">Ver cómo funciona</a>
+        <a href="#juego" class="btn btn-borde">Ir al juego</a>
+      </div>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Desliza <span>↓</span></p>
+  </section>
+
+  <!-- HISTORIA: la máquina gira con el scroll, una cara por bloque -->
+  <div id="historia">
+    <section class="seccion paso" data-paso="0">
+      <div class="tarjeta">
+        <p class="kicker"><span class="num">01</span> Frontal · Segmentación</p>
+        <h2>Primero, estudia a tu público.</h2>
+        <p>Él tiene dos segmentos: los que se han portado bien y los del carbón. Nosotros afinamos un poco más, pero reconocemos que su base de datos de cartas a mano es imbatible.</p>
+      </div>
+    </section>
+    <section class="seccion paso" data-paso="1">
+      <div class="tarjeta">
+        <p class="kicker"><span class="num">02</span> Lateral · Conclusión del informe</p>
+        <h2>Hay que reconocer que <em>el tío</em> sabe de sampling.</h2>
+        <p>Personaliza cada entrega, genera expectación desde noviembre y consigue que le dejen galletas y leche. Voluntariamente.</p>
+      </div>
+    </section>
+    <section class="seccion paso" data-paso="2">
+      <div class="tarjeta">
+        <p class="kicker"><span class="num">03</span> Trasera · Objetivo 2027</p>
+        <h2>¡Feliz Navidad! Seguiremos intentando superarle.</h2>
+        <p>Producto adecuado, persona adecuada, momento adecuado. Él lo hace una noche al año. Nosotros, los 365 días. <i>Turning tryers into buyers.</i></p>
+      </div>
+    </section>
+    <section class="seccion paso" data-paso="3">
+      <div class="tarjeta">
+        <p class="kicker"><span class="num">04</span> Lateral · Expediente 24/12</p>
+        <h2>Competidor identificado. Caso cerrado.</h2>
+        <p>En activo desde el siglo IV. Tasa de abandono: 0 %. Y una logística de última milla que ya quisiera cualquiera. Solo le faltaba una cosa: una máquina.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- REPARTO: al final del scroll salen los regalos -->
+  <section id="reparto" class="seccion reparto">
+    <div class="tarjeta">
+      <p class="kicker">Y ahora, lo que lleva dentro</p>
+      <h2>Un regalo para cada uno.<br><em>Sin chimenea.</em></h2>
+    </div>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="juego" class="seccion juego">
+    <div class="juego-intro tarjeta" id="juego-intro">
+      <p class="kicker">Modo Papá Noel</p>
+      <h2>¿Sabes repartir como él?</h2>
+      <p>Pulsa la máquina para sacar regalos y atrápalos al vuelo antes de que toquen el suelo. Los de <b class="oro">lazo dorado</b> valen triple. Tienes <b>30 segundos</b>.</p>
+      <button class="btn" id="btn-empezar" type="button">Empezar a repartir</button>
+    </div>
+    <div class="hud" id="hud" hidden>
+      <div><span>Tiempo</span><b id="hud-tiempo">30</b></div>
+      <div><span>Puntos</span><b id="hud-puntos">0</b></div>
+      <div><span>Atrapados</span><b id="hud-atrapados">0</b></div>
+    </div>
+    <p class="juego-ayuda" id="juego-ayuda" hidden>Toca la máquina para sacar regalos · Atrápalos al vuelo</p>
+    <div class="resultado tarjeta tarjeta-centro" id="resultado" hidden>
+      <p class="kicker">Informe de rendimiento</p>
+      <h2 id="res-titulo">Nivel Papá Noel</h2>
+      <p id="res-texto"></p>
+      <button class="btn" id="btn-otra" type="button">Otra ronda</button>
+    </div>
+    <div id="flotantes" aria-hidden="true"></div>
+  </section>
+
+  <section class="seccion cierre">
+    <div class="tarjeta tarjeta-centro">
+      <img src="assets/logo/iso.png" alt="" width="64" height="64">
+      <h2>¡Feliz Navidad!</h2>
+      <p class="firma">Seguiremos intentando superarle en 2027.<br><b>El equipo de Samplia</b></p>
+      <a class="btn" href="https://samplia.com">samplia.com</a>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <img src="assets/logo/imagotipo.png" alt="Samplia" height="26">
+  <p>Smart Sampling y Consumer Insights · Turning tryers into buyers</p>
+</footer>
+
+<script>
+/* Vigilante: si la escena 3D no arranca (sin conexión, librería bloqueada…), lo dice en vez de quedarse en 0 % */
+setTimeout(function () {
+  var c = document.getElementById("cargando");
+  if (c && !c.classList.contains("fuera")) {
+    c.querySelector("p").textContent = location.protocol === "file:"
+      ? "Esta versión necesita servidor: abre index.html (la versión empaquetada) o sigue el LEEME."
+      : "La máquina está tardando más de la cuenta. Revisa la conexión a internet y recarga.";
+  }
+}, 15000);
+</script>
+<script src="vendor/three-samplia.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elige tu regalo · Samplia Navidad 2026</title>
+<meta name="description" content="Le hemos copiado una idea a nuestro mayor competidor: hacer regalos. Elige el tuyo para tus campañas de 2027 en la máquina Samplia.">
+<meta name="theme-color" content="#EF3B50">
+<link rel="icon" type="image/png" href="assets/logo/iso.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,600;0,800;0,900;1,500;1,700;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<script>
+/* ===================== CONFIGURACIÓN (editable) =====================
+   regalos   → briefing p. 8, «propuestas pendientes de validación»: cambia aquí títulos y textos.
+   tally     → ID del formulario de Tally que recoge las elecciones (https://tally.so/r/Vp8Z9a).
+               Se abre dentro de la ventana de confirmación con el regalo ya rellenado (campos ocultos
+               regalo_id y regalo). Tally guarda las respuestas, avisa por email y admite una sola por email.
+   endpoint  → (alternativa a Tally, si «tally» está vacío)  → URL que recibe la elección en JSON (POST): Power Automate, Make, Zapier, HubSpot, Formspree…
+               Debe avisar al responsable de cuenta y comprobar que cada empresa/email elige una sola vez.
+               Si se deja vacío, la confirmación abre un email ya redactado hacia «emailAviso».
+   emailAviso → buzón que recibe las elecciones mientras no haya endpoint.                                  */
+// se llega desde el CTA del email: la página siempre abre en el aterrizaje («Elige tu regalo»)
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+window.SAMPLIA_CONFIG = {
+  tally: "Vp8Z9a",
+  endpoint: "",
+  emailAviso: "info@samplia.com",
+  regalos: [
+    { id: "01", lazo: "blanco", titulo: "Una dosis extra de sampling", texto: "Ampliamos tu próxima campaña de sampling para que llegue a más manos." },
+    { id: "02", lazo: "dorado", titulo: "Más tiempo para sorprender", texto: "Una ventaja especial en tus pop-ups: más tiempo para que la gente pruebe." },
+    { id: "03", lazo: "blanco", titulo: "Un extra de impacto", texto: "Visibilidad adicional para tu marca en la app y el ecosistema Samplia." },
+    { id: "04", lazo: "dorado", titulo: "Más conocimiento", texto: "Ampliamos la investigación post-prueba para que sepas qué pasó después." }
+  ]
+};
+</script>
+</head>
+<body>
+
+<div id="cargando" aria-live="polite">
+  <img src="assets/logo/iso.png" alt="" width="72" height="72">
+  <p>Preparando tus regalos… <span id="carga-pct">0 %</span></p>
+</div>
+
+<canvas id="escena" aria-label="La máquina de sampling de Samplia, vestida de Navidad y con gorro de Papá Noel, con cuatro regalos numerados del 01 al 04 a sus pies"></canvas>
+
+<header class="cabecera">
+  <a href="https://samplia.com" class="marca"><img src="assets/logo/imagotipo.png" alt="Samplia" height="34"></a>
+  <p class="cabecera-tag">Informe de competencia <b>· Capítulo 2</b></p>
+  <a href="#hero" class="btn btn-mini">Elige tu regalo</a>
+</header>
+
+<main>
+  <!-- ATERRIZAJE: mismo titular y misma escena que el CTA del email -->
+  <section id="hero" class="seccion hero">
+    <div class="tarjeta tarjeta-hero">
+      <p class="kicker">Le hemos copiado una idea</p>
+      <h1>Elige tu <em>regalo.</em></h1>
+      <p class="entradilla">Si algo hemos aprendido de nuestro mayor competidor es que a todo el mundo le gusta recibir regalos. Para tus campañas de 2027, la máquina Samplia tiene cuatro. <b>Solo puedes quedarte con uno.</b></p>
+
+      <div class="selector" id="selector" role="radiogroup" aria-label="Regalos disponibles"></div>
+
+      <div class="eleccion" id="eleccion" hidden>
+        <p class="eleccion-txt">Has elegido el <b id="eleccion-num">01</b> · <span id="eleccion-titulo"></span></p>
+        <div class="acciones">
+          <button class="btn" id="btn-confirmar" type="button">Confirmar mi regalo</button>
+          <button class="btn btn-borde" id="btn-cambiar" type="button">Ver los otros</button>
+        </div>
+      </div>
+
+      <div class="elegido" id="elegido" hidden>
+        <p class="kicker">Regalo confirmado</p>
+        <p class="elegido-txt">Tu regalo es el <b id="elegido-num">01</b> · <span id="elegido-titulo"></span>.</p>
+        <p class="elegido-sub">Tu responsable de cuenta te escribirá para activarlo en tu campaña de 2027.</p>
+      </div>
+
+      <p class="nota">Un regalo por cliente · Para campañas de 2027 · Tu responsable de cuenta te confirmará las condiciones.</p>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Desliza <span>↓</span></p>
+  </section>
+
+  <!-- POR QUÉ: la máquina gira con el scroll (lateral → trasera) -->
+  <div id="historia">
+    <section class="seccion paso">
+      <div class="tarjeta">
+        <p class="kicker"><span class="num">01</span> Conclusión del informe</p>
+        <h2>Hay que reconocer que <em>el tío</em> sabe de sampling.</h2>
+        <p>Producto adecuado, persona adecuada, momento adecuado. Así que le hemos copiado la idea: regalar algo que de verdad apetece probar.</p>
+      </div>
+    </section>
+    <section class="seccion paso">
+      <div class="tarjeta">
+        <p class="kicker"><span class="num">02</span> Él, una noche. Nosotros, 365 días</p>
+        <h2>Papá Noel volverá en diciembre. <em>Nosotros estamos aquí todo el año.</em></h2>
+        <p>Tu regalo se activa en tu próxima campaña de 2027, cuando tú quieras.</p>
+        <a href="#hero" class="btn" id="btn-volver">Elige tu regalo</a>
+      </div>
+    </section>
+  </div>
+
+  <section class="seccion cierre">
+    <div class="tarjeta tarjeta-centro">
+      <img src="assets/logo/iso.png" alt="" width="64" height="64">
+      <h2>¡Feliz Navidad!</h2>
+      <p class="firma">El equipo de Samplia</p>
+      <a class="btn btn-borde" href="https://samplia.com">samplia.com</a>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <img src="assets/logo/imagotipo.png" alt="Samplia" height="26">
+  <p>Smart Sampling y Consumer Insights · Turning tryers into buyers</p>
+</footer>
+
+<!-- CONFIRMACIÓN -->
+<dialog id="confirmar" aria-labelledby="conf-titulo">
+  <form id="form-regalo" method="dialog" novalidate>
+    <p class="kicker">Confirmar regalo</p>
+    <h2 id="conf-titulo"><span id="conf-num">01</span> · <span id="conf-regalo"></span></h2>
+    <p class="conf-sub">Déjanos tus datos y avisamos a tu responsable de cuenta para activarlo.</p>
+    <label>Nombre y apellidos<input name="nombre" autocomplete="name" required></label>
+    <label>Empresa<input name="empresa" autocomplete="organization" required></label>
+    <label>Email de trabajo<input name="email" type="email" autocomplete="email" required></label>
+    <label>Tu contacto en Samplia <small>(opcional)</small><input name="responsable" autocomplete="off"></label>
+    <label class="check"><input type="checkbox" name="privacidad" required><span>Acepto que Samplia use estos datos para gestionar mi regalo, según su <a href="https://www.samplia.com/aviso-legal" target="_blank" rel="noopener">información de privacidad</a>.</span></label>
+    <p class="form-error" id="form-error" role="alert" hidden></p>
+    <div class="acciones">
+      <button class="btn" id="btn-enviar" type="submit">Confirmar mi regalo</button>
+      <button class="btn btn-borde" id="btn-cerrar" type="button">Volver</button>
+    </div>
+  </form>
+  <div class="conf-ok" id="conf-ok" hidden>
+    <img src="assets/logo/iso.png" alt="" width="56" height="56">
+    <p class="kicker">¡Hecho!</p>
+    <h2>Tu regalo <span id="ok-num">01</span> ya es tuyo.</h2>
+    <p id="ok-texto">Tu responsable de cuenta te escribirá en los próximos días para activarlo en tu campaña de 2027.</p>
+    <button class="btn" id="btn-ok" type="button">Perfecto</button>
+  </div>
+  <div class="conf-tally" id="conf-tally" hidden>
+    <button class="cerrar-x" id="btn-cerrar-tally" type="button" aria-label="Cerrar">×</button>
+    <p class="kicker">Confirmar regalo</p>
+    <h2><span id="tally-num">01</span> · <span id="tally-regalo"></span></h2>
+    <iframe id="tally-frame" title="Formulario para confirmar tu regalo" loading="eager"></iframe>
+  </div>
+</dialog>
+
+<script>
+/* Vigilante: si la escena 3D no arranca (sin conexión, librería bloqueada…), lo dice en vez de quedarse en 0 % */
+setTimeout(function () {
+  var c = document.getElementById("cargando");
+  if (c && !c.classList.contains("fuera")) {
+    c.querySelector("p").textContent = location.protocol === "file:"
+      ? "Esta versión necesita servidor: abre index.html (la versión empaquetada) o sigue el LEEME."
+      : "La máquina está tardando más de la cuenta. Revisa la conexión a internet y recarga.";
+  }
+}, 15000);
+</script>
+<script>if (!location.hash) window.scrollTo(0, 0);</script>
+<script src="vendor/three-samplia.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
