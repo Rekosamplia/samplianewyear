@@ -6,7 +6,10 @@
 <title>Elige tu regalo · Samplia Navidad 2026</title>
 <meta name="description" content="Le hemos copiado una idea a nuestro mayor competidor: hacer regalos. Elige el tuyo para tus campañas de 2027 en la máquina Samplia.">
 <meta name="theme-color" content="#EF3B50">
-<link rel="icon" type="image/png" href="assets/logo/iso.png">
+<link rel="icon" type="image/svg+xml" href="assets/favicon/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/favicon/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,600;0,800;0,900;1,500;1,700;1,800&display=swap" rel="stylesheet">
@@ -61,13 +64,6 @@ window.SAMPLIA_CONFIG = {
 
       <div class="selector" id="selector" role="radiogroup" aria-label="Regalos disponibles"></div>
 
-      <div class="eleccion" id="eleccion" hidden>
-        <p class="eleccion-txt">Has elegido el <b id="eleccion-num">01</b> · <span id="eleccion-titulo"></span></p>
-        <div class="acciones">
-          <button class="btn" id="btn-confirmar" type="button">Confirmar mi regalo</button>
-          <button class="btn btn-borde" id="btn-cambiar" type="button">Ver los otros</button>
-        </div>
-      </div>
 
       <div class="elegido" id="elegido" hidden>
         <p class="kicker">Regalo confirmado</p>
@@ -110,12 +106,36 @@ window.SAMPLIA_CONFIG = {
 </main>
 
 <footer class="pie">
-  <img src="assets/logo/imagotipo.png" alt="Samplia" height="26">
-  <p>Smart Sampling y Consumer Insights · Turning tryers into buyers</p>
+  <img src="assets/logo/imagotipo-blanco.png" alt="Samplia · Turning tryers into buyers" height="40">
+  <p>Smart Sampling y Consumer Insights</p>
 </footer>
 
 <!-- CONFIRMACIÓN -->
-<dialog id="confirmar" aria-labelledby="conf-titulo">
+<dialog id="confirmar" aria-labelledby="ficha-titulo">
+  <!-- 1 · ficha del regalo elegido -->
+  <div class="conf-ficha" id="conf-ficha" hidden>
+    <div class="ficha-cabeza">
+      <button class="cerrar-x" id="btn-cerrar-ficha" type="button" aria-label="Cerrar">×</button>
+      <button class="ficha-flecha prev" id="ficha-prev" type="button" aria-label="Regalo anterior">‹</button>
+      <span class="ficha-n" id="ficha-num">01</span>
+      <button class="ficha-flecha next" id="ficha-next" type="button" aria-label="Regalo siguiente">›</button>
+    </div>
+    <div class="ficha-cuerpo">
+      <p class="kicker">Regalo <span id="ficha-pos">1</span> de 4</p>
+      <h2 id="ficha-titulo"></h2>
+      <p class="ficha-texto" id="ficha-texto"></p>
+      <ul class="ficha-claves">
+        <li>Para tus campañas de 2027</li>
+        <li>Lo activa tu responsable de cuenta</li>
+        <li>Un único regalo por cliente</li>
+      </ul>
+      <div class="acciones">
+        <button class="btn" id="btn-confirmar" type="button">Quiero este regalo</button>
+        <button class="btn btn-texto" id="btn-cambiar" type="button">Ver los otros</button>
+      </div>
+    </div>
+  </div>
+
   <form id="form-regalo" method="dialog" novalidate>
     <p class="kicker">Confirmar regalo</p>
     <h2 id="conf-titulo"><span id="conf-num">01</span> · <span id="conf-regalo"></span></h2>

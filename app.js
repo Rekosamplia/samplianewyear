@@ -76,7 +76,7 @@ scene.add(copos);
 // ---------------------------------------------------------------- estado
 let maquina, gorro, remate, plantillas = {}, listo = false;
 const SALIDA = new THREE.Vector3(-0.075, 0.56, 0.62);    // boca de salida (coordenadas de la máquina)
-const ESCALA_REGALO = 2.0;
+const ESCALA_REGALO = 2.8;
 const G = -9.8;
 const CLAVE_LS = "samplia_regalo_navidad_2026";
 let seleccion = null;                                    // id "01".."04" elegido (aún sin confirmar)
@@ -98,6 +98,7 @@ new GLTFLoader(manager).load(URL_GLB, (gltf) => {
     plantillas[clave] = fusionar(raiz.getObjectByName(nombre));
   }
   prepararRegalos();
+  ponerNieve();
   listo = true;
   inicioIntro = performance.now() / 1000;
   $("#cargando").classList.add("fuera");
@@ -137,6 +138,37 @@ function fusionar(obj) {
 }
 
 // ---------------------------------------------------------------- los 4 regalos numerados
+// nieve acumulada en el suelo: una mancha suave y montoncitos alrededor de la máquina y de los regalos
+function texturaMancha() {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d"), gr = g.createRadialGradient(128, 128, 20, 128, 128, 128);
+  gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(0.55, "rgba(255,255,255,.75)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function ponerNieve() {
+  const mancha = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texturaMancha(), transparent: true, depthWrite: false }));
+  mancha.rotation.x = -Math.PI / 2; mancha.position.set(SALIDA.x, 0.003, 0.35); mancha.scale.set(5.4, 3.4, 1);
+  escenario.add(mancha);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, emissive: 0xf4eef0, emissiveIntensity: 0.25 });
+  const geo = new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+  const caja = new THREE.Box3().setFromObject(maquina);
+  const dx = escenario.position.x;   // la caja sale en coordenadas de mundo; los montones van dentro del escenario
+  const [x0, x1, z0, z1] = [caja.min.x - dx, caja.max.x - dx, caja.min.z, caja.max.z];
+  // montones pegados a la base de la máquina (detrás y a los lados) y unos pocos sueltos
+  const montones = [
+    [x0 - 0.05, z0 + 0.15, 0.42, 0.16], [x0 - 0.1, z1 - 0.25, 0.34, 0.12], [x1 + 0.05, z0 + 0.2, 0.46, 0.18],
+    [x1 + 0.08, z1 - 0.3, 0.3, 0.11], [(x0 + x1) / 2 - 0.3, z0 - 0.05, 0.5, 0.14], [(x0 + x1) / 2 + 0.35, z0 - 0.1, 0.4, 0.12],
+    [x0 - 0.9, z0 + 0.1, 0.32, 0.09], [x1 + 1.0, z0 + 0.3, 0.36, 0.1], [x0 - 1.7, 0.2, 0.26, 0.07], [x1 + 1.8, 0.15, 0.24, 0.07],
+  ];
+  for (const [x, z, r, h] of montones) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, 0, z); m.scale.set(r, h, r * 0.8); m.rotation.y = rnd(0, Math.PI);
+    m.receiveShadow = true; m.castShadow = true;
+    escenario.add(m);
+  }
+}
+
 // chapa roja con el número en blanco: el mismo distintivo que lleva el hero del email
 function texturaChapa(txt) {
   const c = document.createElement("canvas"); c.width = c.height = 256;
@@ -150,7 +182,8 @@ function texturaChapa(txt) {
   return t;
 }
 const regalos = [];   // {id, obj, chapa, destino, v, T, salida, aterrizado, escala}
-const DESTINOS = [[-0.85, 1.85, 0.35], [-0.22, 2.05, -0.2], [0.42, 2.05, 0.25], [1.05, 1.85, -0.3]];
+const DESTINOS = [[-1.2, 1.95, 0.35], [-0.38, 2.25, -0.2], [0.48, 2.25, 0.25], [1.3, 1.95, -0.3]];
+const ALTO_CHAPA = 0.62 * ESCALA_REGALO / 2;   // la chapa flota sobre la caja
 function prepararRegalos() {
   CONFIG.regalos.forEach((cfg, i) => {
     const obj = plantillas[cfg.lazo === "dorado" ? "dorado" : "blanco"].clone();
@@ -160,7 +193,7 @@ function prepararRegalos() {
     obj.traverse((m) => { m.userData.id = cfg.id; });
     escenario.add(obj);
     const chapa = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaChapa(cfg.id), transparent: true, depthWrite: false }));
-    chapa.scale.setScalar(0.42);
+    chapa.scale.setScalar(0.52);
     chapa.visible = false;
     chapa.renderOrder = 2;
     escenario.add(chapa);
@@ -203,9 +236,9 @@ function actualizarRegalos(ahora, dt) {
     r.escala = lerp(r.escala, escObj, 1 - Math.exp(-dt * 8));
     r.obj.scale.setScalar(ESCALA_REGALO * r.escala);
     r.chapa.visible = r.aterrizado;
-    r.chapa.position.set(r.obj.position.x, r.obj.position.y + 0.62 * r.escala, r.obj.position.z);
+    r.chapa.position.set(r.obj.position.x, r.obj.position.y + ALTO_CHAPA * r.escala, r.obj.position.z);
     r.chapa.material.opacity = lerp(r.chapa.material.opacity, !hayEleccion || elegido ? 1 : 0.45, 1 - Math.exp(-dt * 8));
-    r.chapa.scale.setScalar(0.42 * (elegido ? 1.15 : 1));
+    r.chapa.scale.setScalar(0.52 * (elegido ? 1.15 : 1));
   }
 }
 
@@ -277,6 +310,25 @@ function elegir(id) {
   seleccion = id;
   temblor = 0.7; pulso = 1; gorroImpulso += 0.15;
   pintarEstado();
+  abrirFicha();
+}
+// ficha centrada con el regalo elegido: número, qué es, condiciones y confirmar
+const ORDEN = CONFIG.regalos.map((r) => r.id);
+function abrirFicha() {
+  const r = porId[seleccion], i = ORDEN.indexOf(r.id);
+  $("#ficha-num").textContent = r.id; $("#ficha-pos").textContent = i + 1;
+  $("#ficha-titulo").textContent = r.titulo; $("#ficha-texto").textContent = r.texto;
+  $("#conf-ficha").hidden = false; form.hidden = true; tallyBox.hidden = true; $("#conf-ok").hidden = true;
+  dlg.setAttribute("aria-labelledby", "ficha-titulo");
+  const ficha = $("#conf-ficha");
+  ficha.classList.remove("entra"); void ficha.offsetWidth; ficha.classList.add("entra");
+  if (!dlg.open) dlg.showModal();
+  $("#btn-confirmar").focus();
+}
+function pasarRegalo(paso) {
+  const i = (ORDEN.indexOf(seleccion) + paso + ORDEN.length) % ORDEN.length;
+  seleccion = ORDEN[i]; temblor = 0.4; pulso = 0.8;
+  pintarEstado(); abrirFicha();
 }
 function pintarEstado() {
   const id = confirmado ? confirmado.id : seleccion;
@@ -286,17 +338,31 @@ function pintarEstado() {
     b.setAttribute("aria-checked", on ? "true" : "false");
     b.disabled = !!confirmado;
   });
-  $("#eleccion").hidden = !seleccion || !!confirmado;
-  if (seleccion) { $("#eleccion-num").textContent = seleccion; $("#eleccion-titulo").textContent = porId[seleccion].titulo; }
   $("#elegido").hidden = !confirmado;
   selector.hidden = !!confirmado;
   document.querySelectorAll('a[href="#hero"]').forEach((a) => { a.textContent = confirmado ? "Ver mi regalo" : "Elige tu regalo"; });
   if (confirmado) { $("#elegido-num").textContent = confirmado.id; $("#elegido-titulo").textContent = porId[confirmado.id].titulo; }
 }
-$("#btn-cambiar").addEventListener("click", () => { seleccion = null; pintarEstado(); selector.querySelector(".opcion").focus(); });
-
 const dlg = $("#confirmar"), form = $("#form-regalo");
 const tallyBox = $("#conf-tally"), tallyFrame = $("#tally-frame");
+$("#btn-cambiar").addEventListener("click", () => dlg.close());
+$("#btn-cerrar-ficha").addEventListener("click", () => dlg.close());
+$("#ficha-prev").addEventListener("click", () => pasarRegalo(-1));
+$("#ficha-next").addEventListener("click", () => pasarRegalo(1));
+dlg.addEventListener("keydown", (ev) => {
+  if ($("#conf-ficha").hidden) return;
+  if (ev.key === "ArrowLeft") pasarRegalo(-1);
+  if (ev.key === "ArrowRight") pasarRegalo(1);
+});
+// clic fuera de la ventana = cerrar
+dlg.addEventListener("click", (ev) => { if (ev.target === dlg) dlg.close(); });
+// al cerrar sin confirmar se suelta la elección y el foco vuelve a su tarjeta
+dlg.addEventListener("close", () => {
+  if (confirmado) return;
+  const antes = seleccion; seleccion = null; tallyRegalo = null; pintarEstado();
+  const b = antes && selector.querySelector(`.opcion[data-id="${antes}"]`);
+  if (b) b.focus({ preventScroll: true });
+});
 let tallyRegalo = null;
 $("#btn-confirmar").addEventListener("click", () => {
   const r = porId[seleccion];
@@ -313,13 +379,15 @@ $("#btn-confirmar").addEventListener("click", () => {
     $("#tally-num").textContent = r.id; $("#tally-regalo").textContent = r.titulo;
     tallyFrame.style.height = "";
     tallyFrame.src = `https://tally.so/embed/${CONFIG.tally}?${url}`;
-    form.hidden = true; tallyBox.hidden = false;
-    dlg.showModal();
+    form.hidden = true; $("#conf-ficha").hidden = true; tallyBox.hidden = false;
+    dlg.setAttribute("aria-labelledby", "tally-regalo");
+    if (!dlg.open) dlg.showModal();
     return;
   }
   $("#conf-num").textContent = seleccion; $("#conf-regalo").textContent = r.titulo;
-  form.hidden = false; tallyBox.hidden = true;
-  dlg.showModal();
+  form.hidden = false; tallyBox.hidden = true; $("#conf-ficha").hidden = true;
+  dlg.setAttribute("aria-labelledby", "conf-titulo");
+  if (!dlg.open) dlg.showModal();
   form.querySelector("input").focus();
 });
 $("#btn-cerrar-tally").addEventListener("click", () => dlg.close());
@@ -330,7 +398,7 @@ function regaloConfirmado(r, texto) {
   try { localStorage.setItem(CLAVE_LS, JSON.stringify(confirmado)); } catch (e) { /* modo privado */ }
   seleccion = null;
   $("#ok-num").textContent = r.id; $("#ok-texto").textContent = texto;
-  form.hidden = true; tallyBox.hidden = true; $("#conf-ok").hidden = false;
+  form.hidden = true; tallyBox.hidden = true; $("#conf-ficha").hidden = true; $("#conf-ok").hidden = false;
   pulso = 1.4; temblor = 1; gorroImpulso += 0.3;
   pintarEstado();
 }
@@ -397,6 +465,11 @@ form.addEventListener("submit", async (ev) => {
 });
 pintarEstado();
 
+// cabecera con fondo de vidrio en cuanto hay scroll
+const cabecera = $(".cabecera");
+const fondoCabecera = () => cabecera && cabecera.classList.toggle("con-fondo", scrollY > 24);
+addEventListener("scroll", fondoCabecera, { passive: true }); fondoCabecera();
+
 // tocar una caja en 3D también la elige
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 function regaloBajo(ev) {
@@ -409,7 +482,7 @@ function regaloBajo(ev) {
 canvas.addEventListener("pointermove", (ev) => { canvas.style.cursor = !confirmado && regaloBajo(ev) ? "pointer" : ""; });
 canvas.addEventListener("click", (ev) => {
   const id = regaloBajo(ev);
-  if (id) { elegir(id); if (scrollY > innerHeight * 0.5) $("#hero").scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth" }); }
+  if (id) elegir(id);
 });
 regalos.forEach((r) => { r.chapa.userData.id = r.id; });
 
@@ -438,7 +511,7 @@ function frame() {
     pivote.rotation.y = rotSuave;
 
     // a la derecha cuando hay texto a la izquierda; centrada en móvil
-    const xObj = movil ? 0 : 2.05;
+    const xObj = movil ? 0 : 1.75;
     xSuave = xSuave === null ? xObj : lerp(xSuave, xObj, 1 - Math.exp(-dt * 4));
     escenario.position.x = xSuave;
 
@@ -459,9 +532,10 @@ function frame() {
     luzSalida.intensity = activa ? 1.5 + pulso * 6 : 0;
 
     const vertical = camera.aspect < 0.8;
-    const yObj = vertical ? 1.3 : 1.35;
+    // móvil: la máquina ocupa la franja central de la pantalla (entre el titular y las tarjetas)
+    const yObj = vertical ? 2.2 : 1.45;
     camY = lerp(camY, yObj, 1 - Math.exp(-dt * 3));
-    const dist = vertical ? 15.5 : 10.5;
+    const dist = vertical ? 10.2 : 10.4;
     camera.position.set(0, camY + 1.3, dist);
     camTarget.set(0, camY, 0);
     camera.lookAt(camTarget);
