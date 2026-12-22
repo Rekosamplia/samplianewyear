@@ -244,6 +244,7 @@ function actualizarRegalos(ahora, dt) {
 
 // ---------------------------------------------------------------- maquetación responsive
 let movil = false;
+const camV = { dist: 10.2, y: 2.2 };   // encuadre de la cámara en vertical (ver encuadreVertical)
 function maquetar() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
@@ -251,8 +252,25 @@ function maquetar() {
   movil = w < 820;
   camera.fov = camera.aspect < 0.8 ? 40 : 32;
   camera.updateProjectionMatrix();
+  encuadreVertical();
+}
+// en vertical, la máquina con sus regalos (de -0.3 a 3.4 m) se encaja en la franja libre bajo el titular,
+// sea cual sea el alto del móvil (320×568, 375×812, 430×932…)
+function encuadreVertical() {
+  const txt = document.querySelector(".entradilla");
+  if (!txt) return;
+  const f = clamp((txt.getBoundingClientRect().bottom + scrollY + 8) / innerHeight, 0.25, 0.7);   // donde acaba el texto
+  const sel = document.querySelector("#selector .opcion");     // la franja acaba donde empiezan las tarjetas
+  const fin = sel ? clamp((sel.getBoundingClientRect().top + scrollY - 14) / innerHeight, f + 0.25, 0.94) : 0.94;
+  const banda = fin - f, t2 = 2 * Math.tan((camera.fov * Math.PI) / 360);
+  const porAlto = 4.1 / banda / t2;                               // que quepa de alto (máquina + gorro + regalos)
+  const porAncho = 3.7 / (camera.aspect * t2);                    // y de ancho (los 4 regalos con sus chapas)
+  camV.dist = clamp(Math.max(porAlto, porAncho), 7.5, 15);
+  const altoReal = 2 * camV.dist * Math.tan((camera.fov * Math.PI) / 360);
+  camV.y = 0.98 + ((f + fin) / 2 - 0.5) * altoReal;               // el centro de la franja cae sobre la máquina
 }
 addEventListener("resize", maquetar);
+if (document.fonts) document.fonts.ready.then(encuadreVertical);
 maquetar();
 
 // ---------------------------------------------------------------- scroll
@@ -533,10 +551,10 @@ function frame() {
 
     const vertical = camera.aspect < 0.8;
     // móvil: la máquina ocupa la franja central de la pantalla (entre el titular y las tarjetas)
-    const yObj = vertical ? 2.2 : 1.45;
+    const yObj = vertical ? camV.y : 1.45;
     camY = lerp(camY, yObj, 1 - Math.exp(-dt * 3));
-    const dist = vertical ? 10.2 : 10.4;
-    camera.position.set(0, camY + 1.3, dist);
+    const dist = vertical ? camV.dist : 10.4;
+    camera.position.set(0, camY + (vertical ? 0.6 : 1.3), dist);
     camTarget.set(0, camY, 0);
     camera.lookAt(camTarget);
   } else {
