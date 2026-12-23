@@ -297,6 +297,9 @@ dialog label.check a { color: var(--rojo); }
   .paso .tarjeta:not(.tarjeta-hero) { top: auto; bottom: 16px; }
 }
 
+/* escritorio: sin botón «Elige tu regalo» en la tarjeta 02 (la cabecera ya lo tiene siempre a mano) */
+@media (min-width: 821px) { #btn-volver { display: none; } }
+
 </style>
 <script>
 /* ===================== CONFIGURACIÓN (editable) =====================
