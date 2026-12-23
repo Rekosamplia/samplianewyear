@@ -88,13 +88,24 @@ const manager = new THREE.LoadingManager();
 const URL_GLB = window.SAMPLIA_GLB || "assets/maquina_samplia_navidad.glb";
 new GLTFLoader(manager).load(URL_GLB, (gltf) => {
   const raiz = gltf.scene;
-  raiz.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  raiz.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true;
+    // la plata necesita más reflejo del entorno para leerse como plata brillante y no como gris
+    // en la web el metal sale más oscuro que en Blender: se aclara solo aquí (el render del email no cambia)
+    if (/plata/.test(o.material.name)) {
+      o.material.envMapIntensity = 2.6;
+      o.material.color.multiplyScalar(1.4);
+      o.material.metalness = Math.min(o.material.metalness, 0.7);
+      o.material.roughness = Math.max(o.material.roughness, 0.3);
+    }
+  });
   maquina = raiz.getObjectByName("Maquina_Samplia");
   gorro = maquina.getObjectByName("Gorro_PapaNoel");
   maquina.traverse((o) => { if (o.isMesh && o.material.name === "Remate_nieve") remate = o.material; });
   pivote.add(maquina);
   luzSalida.position.copy(SALIDA).add(new THREE.Vector3(0, 0.05, 0.35));
-  for (const [clave, nombre] of [["blanco", "Regalo_LazoBlanco"], ["dorado", "Regalo_LazoDorado"]]) {
+  for (const [clave, nombre] of [["rojo", "Regalo_LazoDorado"], ["oro", "Regalo_Terciopelo"], ["negro", "Regalo_Negro"], ["plata", "Regalo_Plata"]]) {
     plantillas[clave] = fusionar(raiz.getObjectByName(nombre));
   }
   prepararRegalos();
@@ -186,7 +197,7 @@ const DESTINOS = [[-1.2, 1.95, 0.35], [-0.38, 2.25, -0.2], [0.48, 2.25, 0.25], [
 const ALTO_CHAPA = 0.62 * ESCALA_REGALO / 2;   // la chapa flota sobre la caja
 function prepararRegalos() {
   CONFIG.regalos.forEach((cfg, i) => {
-    const obj = plantillas[cfg.lazo === "dorado" ? "dorado" : "blanco"].clone();
+    const obj = (plantillas[cfg.acabado] || plantillas.rojo).clone();
     obj.scale.setScalar(ESCALA_REGALO);
     obj.visible = false;
     obj.userData.id = cfg.id;
@@ -222,8 +233,20 @@ function actualizarRegalos(ahora, dt) {
       // pequeño bote al aterrizar y, si es el elegido, saltitos alegres
       let y = REDUCIR ? 0 : Math.max(0, Math.sin(Math.min(ta, 0.32) / 0.32 * Math.PI) * 0.12 * Math.exp(-ta * 4));
       if (elegido && !REDUCIR) y += Math.abs(Math.sin(ahora * 4.2)) * 0.16;
+      // de vez en cuando, cada regalo da un saltito moderado a su ritmo (nunca todos a la vez)
+      let giro = 0;
+      if (!elegido && !REDUCIR && ta > 1.5) {
+        const n = parseInt(r.id, 10);
+        const periodo = 3.6 + n * 0.85, dur = 0.5;
+        const fase = (ta + n * 1.37) % periodo;
+        if (fase < dur) {
+          const k = fase / dur;
+          y += Math.sin(k * Math.PI) * 0.11;   // ~11 cm (≈ medio regalo a escala web)
+          giro = Math.sin(k * Math.PI * 2) * 0.12;
+        }
+      }
       r.obj.position.set(r.destino.x, y, r.destino.z);
-      r.obj.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r.yaw + (elegido && !REDUCIR ? Math.sin(ahora * 2.1) * 0.25 : 0));
+      r.obj.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r.yaw + giro + (elegido && !REDUCIR ? Math.sin(ahora * 2.1) * 0.25 : 0));
     } else {
       _p.copy(r.origen).addScaledVector(r.v, t); _p.y += 0.5 * G * t * t;
       r.obj.position.copy(_p);
@@ -275,6 +298,9 @@ maquetar();
 
 // ---------------------------------------------------------------- scroll
 const historia = $("#historia");
+const cierre = $(".cierre"), nieveFinal = $("#nieve-final");
+// cierre: 0 mientras la sección final está por debajo de la pantalla, 1 cuando ya ocupa la pantalla
+const progresoCierre = () => clamp((innerHeight - cierre.getBoundingClientRect().top) / (innerHeight * 0.85));
 function progreso(el, iniVh, finVh) {
   const r = el.getBoundingClientRect(), h = innerHeight;
   return clamp((h * iniVh - r.top) / (r.height - h * (1 - finVh) + h * (iniVh - finVh) + 1e-6));
@@ -524,14 +550,20 @@ function frame() {
     regalos.forEach((r) => { if (!r.chapa.userData.id) r.chapa.userData.id = r.id; });
     // giro con el scroll: frontal (aterrizaje) → lateral derecho («el tío») → trasera («todo el año»)
     const s = progreso(historia, 0.75, 0.4) * 2;
-    const rot = -Math.PI / 2 * (easeInOut(clamp(s / 0.45)) + easeInOut(clamp((s - 0.85) / 0.45)));
+    // cierre: la máquina sigue girando hacia la derecha y se desliza fuera de escena; el fondo queda blanco de nieve
+    const pc = progresoCierre();
+    const fuera = easeInOut(clamp((pc - 0.05) / 0.6));
+    const blanco = clamp((pc - 0.4) / 0.45);
+    nieveFinal.style.opacity = blanco.toFixed(3);
+    const rot = -Math.PI / 2 * (easeInOut(clamp(s / 0.45)) + easeInOut(clamp((s - 0.85) / 0.45))) - fuera * Math.PI * 0.75;
     rotSuave = lerp(rotSuave, rot, 1 - Math.exp(-dt * 8));
     pivote.rotation.y = rotSuave;
 
     // a la derecha cuando hay texto a la izquierda; centrada en móvil
     const xObj = movil ? 0 : 1.75;
     xSuave = xSuave === null ? xObj : lerp(xSuave, xObj, 1 - Math.exp(-dt * 4));
-    escenario.position.x = xSuave;
+    const mitadAncho = camera.position.z * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect;
+    escenario.position.x = lerp(xSuave, mitadAncho + 2.6, fuera);   // fuera por la derecha, con regalos y nieve
 
     const it = intro(ahora - inicioIntro, ahora);
     maquina.position.y = it.y;

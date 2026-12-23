@@ -258,3 +258,24 @@ dialog label.check a { color: var(--rojo); }
 @media (max-width: 820px) { .tarjeta-noel { width: 138px; right: 14px; } }
 @media (prefers-reduced-motion: reduce) { .tarjeta-noel { transition: none; transform: none; } }
 
+/* cierre: cuando la máquina ha salido de escena, el fondo queda blanco de nieve (opacidad la marca app.js con el scroll) */
+#nieve-final { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(circle, rgba(220, 151, 173, .55) 0 1.6px, transparent 2.2px) 0 0 / 90px 90px,
+    radial-gradient(circle, rgba(239, 59, 80, .22) 0 1.3px, transparent 1.9px) 30px 45px / 140px 140px,
+    radial-gradient(circle, rgba(241, 216, 222, .9) 0 2.4px, transparent 3px) 60px 20px / 170px 170px,
+    linear-gradient(#fff, #fff 70%, #fbf6f7);
+  animation: nevada 18s linear infinite; }
+@keyframes nevada { to { background-position: 30px 90px, 0 185px, 90px 190px, 0 0; } }
+@media (prefers-reduced-motion: reduce) { #nieve-final { animation: none; } }
+.cierre h2 em { font-style: italic; }
+
+
+/* historia: la tarjeta se queda fija mientras la máquina gira y el tramo es más corto, sin pantallas vacías entre tarjetas
+   (la regla .tarjeta:not(.tarjeta-hero) { position: relative } de la nieve anulaba el sticky) */
+.paso { min-height: 105vh; }
+.paso .tarjeta:not(.tarjeta-hero) { position: sticky; top: 18vh; }
+@media (max-width: 820px) {
+  .paso { min-height: 110vh; }
+  .paso .tarjeta:not(.tarjeta-hero) { top: auto; bottom: 16px; }
+}
