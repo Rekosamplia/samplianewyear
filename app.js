@@ -283,7 +283,8 @@ function encuadreVertical() {
   const txt = document.querySelector(".entradilla");
   if (!txt) return;
   const f = clamp((txt.getBoundingClientRect().bottom + scrollY + 8) / innerHeight, 0.25, 0.7);   // donde acaba el texto
-  const sel = document.querySelector("#selector .opcion");     // la franja acaba donde empiezan las tarjetas
+  // la franja acaba donde empiezan las tarjetas o, tras participar, el resumen del regalo confirmado
+  const sel = [document.querySelector("#selector:not([hidden]) .opcion"), document.querySelector("#elegido:not([hidden])")].find(Boolean);
   const fin = sel ? clamp((sel.getBoundingClientRect().top + scrollY - 14) / innerHeight, f + 0.25, 0.94) : 0.94;
   const banda = fin - f, t2 = 2 * Math.tan((camera.fov * Math.PI) / 360);
   const porAlto = 4.1 / banda / t2;                               // que quepa de alto (máquina + gorro + regalos)
@@ -386,6 +387,7 @@ function pintarEstado() {
   selector.hidden = !!confirmado;
   document.querySelectorAll('a[href="#hero"]').forEach((a) => { a.textContent = confirmado ? "Ver mi regalo" : "Elige tu regalo"; });
   if (confirmado) { $("#elegido-num").textContent = confirmado.id; $("#elegido-titulo").textContent = porId[confirmado.id].titulo; }
+  encuadreVertical();   // el resumen ocupa otro alto que las 4 tarjetas: reencuadrar la máquina
 }
 const dlg = $("#confirmar"), form = $("#form-regalo");
 const tallyBox = $("#conf-tally"), tallyFrame = $("#tally-frame");

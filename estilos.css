@@ -294,3 +294,8 @@ dialog label.check a { color: var(--rojo); }
 .pie-legal a:hover, .pie-legal a:focus-visible { opacity: 1; text-decoration-color: currentColor; }
 .pie .pie-legal p a { font-size: inherit; opacity: 1; }
 @media (max-width: 820px) { .pie-legal { flex-direction: column; align-items: flex-start; } }
+
+/* móvil, tras participar: reservar hueco para la máquina entre el texto y el resumen del regalo */
+@media (max-width: 820px) {
+  .tarjeta-hero:has(#elegido:not([hidden])) .entradilla { margin-bottom: clamp(250px, 40svh, 380px); }
+}
